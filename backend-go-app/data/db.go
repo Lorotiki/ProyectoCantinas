@@ -27,13 +27,13 @@ func InitDb() error {
 	//Realizo el OPEN y controlo error de conexion
 	DB, err = gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
-		return fmt.Errorf("Error al generar la conexión: v%", err)
+		return fmt.Errorf("Error al generar la conexión: ", err)
 	}
 
 	//Migro datos de usuario
 	err = DB.AutoMigrate(&models.User{})
 	if err != nil {
-		return fmt.Errorf("Error en migracion Usuarios: %v", err)
+		return fmt.Errorf("Error en migracion Usuarios: %w", err)
 	}
 
 	fmt.Println("Conexíon exitosa.")

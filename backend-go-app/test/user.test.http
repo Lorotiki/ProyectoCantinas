@@ -1,0 +1,30 @@
+//listar usuarios
+###
+GET http://localhost:8080/users
+
+//crear usuario
+###
+POST http://localhost:8080/users
+Content-Type: application/json  
+
+{
+  "name": "Leandro",
+  "email": "leandro@gmail.com"
+}
+
+//actualizar usuario
+###
+PUT http://localhost:8080/users/1
+Content-Type: application/json
+
+{
+  "name": "Leandro Modificado",
+  "email": "nuevo@example.com"
+}
+
+//eliminar usuario
+###
+DELETE http://localhost:8080/users/4
+
+
+

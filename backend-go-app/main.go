@@ -9,6 +9,11 @@ import (
 	"github.com/joho/godotenv"
 )
 
+// @title Proyecto Cantinas API
+// @version 1.0
+// @description API para facturacion de las cantinasa
+// @host localhost:8080
+// @BasePath /
 func main() {
 	//Cargo el .env
 	errEnv := godotenv.Load()
