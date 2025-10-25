@@ -4,6 +4,7 @@ import (
 	"log"
 
 	"github.com/Lorotiki/ProyectoCantinas.git/data"
+	"github.com/Lorotiki/ProyectoCantinas.git/routes"
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 )
@@ -22,6 +23,6 @@ func main() {
 	}
 
 	r := gin.Default()
-	routes.setRoutes(r)
+	routes.SetRoutes(r)
 	r.Run(":8080")
 }

@@ -19,7 +19,7 @@ func GetUsers(context *gin.Context) {
 	context.JSON(http.StatusOK, users)
 }
 
-func createUser(context *gin.Context) {
+func CreateUser(context *gin.Context) {
 	var user models.User
 	//Leo JSON y valido datos ingresados
 
