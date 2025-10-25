@@ -1,25 +1,39 @@
 package data
 
 import (
-	"database/sql"
 	"fmt"
+	"os"
 
-	_ "github.com/lib/pq"
+	"github.com/Lorotiki/ProyectoCantinas.git/models"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
 )
 
-var DB *sql.DB
+var DB *gorm.DB
 
 func InitDb() error {
-	connStr := "host=localhost port=5432 user=postgres password=123 dbname=cantinas sslmode=disable"
+	//Declaro constante de conexion
+	dsn := fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=%s",
+		os.Getenv("DB_HOST"),
+		os.Getenv("DB_PORT"),
+		os.Getenv("DB_USER"),
+		os.Getenv("DB_PASSWORD"),
+		os.Getenv("DB_NAME"),
+		os.Getenv("SSL_MODE"),
+	)
+
 	var err error
-	DB, err = sql.Open("postgres", connStr)
+
+	//Realizo el OPEN y controlo error de conexion
+	DB, err = gorm.Open(postgres.Open(dsn), &gorm.Config{})
 	if err != nil {
 		return fmt.Errorf("Error al generar la conexión: v%", err)
 	}
 
-	err = DB.Ping()
+	//Migro datos de usuario
+	err = DB.AutoMigrate(&models.User{})
 	if err != nil {
-		return fmt.Errorf("Error al intentar conectar (ping): %v", err)
+		return fmt.Errorf("Error en migracion Usuarios: %v", err)
 	}
 
 	fmt.Println("Conexíon exitosa.")

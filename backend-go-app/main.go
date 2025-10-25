@@ -1,18 +1,27 @@
 package main
 
 import (
+	"log"
+
 	"github.com/Lorotiki/ProyectoCantinas.git/data"
 	"github.com/gin-gonic/gin"
-	// "github.com/Lorotiki/ProyectoCantinas.git/routes"
+	"github.com/joho/godotenv"
 )
 
 func main() {
-	err := data.InitDb()
-	if err != nil {
-		panic(err)
+	//Cargo el .env
+	errEnv := godotenv.Load()
+	if errEnv != nil {
+		log.Fatal("Error al cargar el .env")
+	}
+
+	//Inicio la conexion con la base de datos
+	errDB := data.InitDb()
+	if errDB != nil {
+		panic(errDB)
 	}
 
 	r := gin.Default()
-	// routes.SetRoutes(r)
+	routes.setRoutes(r)
 	r.Run(":8080")
 }
