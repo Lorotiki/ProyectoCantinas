@@ -22,7 +22,7 @@ func UpdateUser(id uint, updated models.User) error {
 		return err
 	}
 
-	user.Name = updated.Name
+	user.Nombre = updated.Nombre
 	user.Email = updated.Email
 	return DB.Save(&user).Error
 }

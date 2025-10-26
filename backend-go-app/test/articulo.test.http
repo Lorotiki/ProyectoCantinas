@@ -1,0 +1,28 @@
+//listar articulos
+###
+GET http://localhost:8080/articulos 
+
+//crear articulo
+###
+POST http://localhost:8080/articulos
+Content-Type: application/json  
+
+{
+    "nombre": "Nuevo Articulo",
+    "codigo": "1286",
+    "precio": 100.50
+}
+
+//actualizar articulo
+###
+PUT http://localhost:8080/articulos/1
+Content-Type: application/json  
+
+{
+    "codigo": "456",
+    "nombre": "Articulo Modificado",
+    "precio": 150.75
+}
+//eliminar articulo
+###
+DELETE http://localhost:8080/articulos/12

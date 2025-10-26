@@ -51,7 +51,7 @@ func CreateUser(context *gin.Context) {
 		context.JSON(http.StatusInternalServerError, gin.H{"error": "Error al crear el usuario"})
 		return
 	}
-	context.JSON(http.StatusCreated, user)
+	context.JSON(http.StatusCreated, gin.H{"message": "Artículo creado correctamente", "data": user})
 }
 
 // UpdateUser godoc
@@ -67,9 +67,9 @@ func CreateUser(context *gin.Context) {
 // @Failure 500 {object} gin.H
 // @Router /users/{id} [put]
 func UpdateUser(context *gin.Context) {
-	var updated models.User
+	var update models.User
 	//Leo el JSON y valido datos ingresados
-	if err := context.ShouldBindJSON(&updated); err != nil {
+	if err := context.ShouldBindJSON(&update); err != nil {
 		context.JSON(http.StatusBadRequest, gin.H{"error": "Datos inválidos"})
 		return
 	}
@@ -79,11 +79,11 @@ func UpdateUser(context *gin.Context) {
 		context.JSON(http.StatusBadRequest, gin.H{"error": "ID inválido"})
 		return
 	}
-	if err := service.ModifyUser(id, updated); err != nil {
+	if err := service.ModifyUser(id, update); err != nil {
 		context.JSON(http.StatusInternalServerError, gin.H{"error": "Error al actualizar el usuario"})
 		return
 	}
-	context.JSON(http.StatusOK, gin.H{"message": "Usuario actializado"})
+	context.JSON(http.StatusOK, gin.H{"message": "Usuario actializado", "data": update})
 }
 
 // DeleteUser godoc
