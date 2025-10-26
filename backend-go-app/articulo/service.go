@@ -1,26 +1,25 @@
-package service
+package articulo
 
 import (
-	"github.com/Lorotiki/ProyectoCantinas.git/data"
 	"github.com/Lorotiki/ProyectoCantinas.git/models"
 )
 
 // Peticion de articulos
 func FetchArticulo(codigo, nombre string) ([]models.Articulo, error) {
-	return data.GetArticulos(codigo, nombre)
+	return ListarArticulos(codigo, nombre)
 }
 
 // Peticion de agregado de articulo
-func AddArticulo(articulo *models.Articulo) error {
-	return data.CreateArticulo(articulo)
+func AddArticulo(insert *models.Articulo) error {
+	return CrearArticulo(insert)
 }
 
 // Peticion de modificacion
 func ModifyArticulo(id uint, update models.Articulo) error {
-	return data.UpdateArticulo(id, update)
+	return ModificarArticulo(id, update)
 }
 
 // Peticion de remocion
 func RemoveArticulo(id uint) error {
-	return data.DeleteArticulo(id)
+	return EliminarArticulo(id)
 }
