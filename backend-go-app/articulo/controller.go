@@ -17,9 +17,9 @@ import (
 // @Produce json
 // @Param code query string false "Código exacto del artículo"
 // @Param name query string false "Nombre parcial del artículo"
-// @Success 200 {array} models.Article
+// @Success 200 {array} models.Articulo
 // @Failure 500 {object} gin.H
-// @Router /articles [get]
+// @Router /articulos [get]
 func GetArticulos(context *gin.Context) {
 	codigo := context.Query("codigo")
 	nombre := context.Query("nombre")
@@ -43,7 +43,7 @@ func GetArticulos(context *gin.Context) {
 // @Failure 400 {object} gin.H
 // @Failure 409 {object} gin.H
 // @Failure 500 {object} gin.H
-// @Router /articulo [post]
+// @Router /articulos [post]
 func PostArticulo(context *gin.Context) {
 	var arituclo models.Articulo
 	//Leo JSON y valido datos ingresados
@@ -75,7 +75,7 @@ func PostArticulo(context *gin.Context) {
 // @Failure 400 {object} gin.H
 // @Failure 409 {object} gin.H
 // @Failure 500 {object} gin.H
-// @Router /articulo/{id} [put]
+// @Router /articulos/{id} [put]
 func PutArticulo(context *gin.Context) {
 	var update models.Articulo
 	//Leo el JSON y valido sus datos
@@ -93,7 +93,7 @@ func PutArticulo(context *gin.Context) {
 		if strings.Contains(err.Error(), "duplicate key") || strings.Contains(err.Error(), "UNIQUE constraint") {
 			context.JSON(http.StatusConflict, gin.H{"error": "Ya existe un artículo con ese codigo"})
 		} else {
-			context.JSON(http.StatusInternalServerError, gin.H{"error": "Error al crear el artículo"})
+			context.JSON(http.StatusInternalServerError, gin.H{"error": "Error al modificar el artículo"})
 		}
 		return
 	}

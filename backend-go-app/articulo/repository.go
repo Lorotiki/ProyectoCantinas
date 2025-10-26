@@ -6,7 +6,7 @@ import (
 )
 
 func ListarArticulos(codigo, nombre string) ([]models.Articulo, error) {
-	var articulo []models.Articulo
+	var articulos []models.Articulo
 	query := data.DB.Model(&models.Articulo{})
 	//Cargo condiciones de busqueda
 	if codigo != "" {
@@ -15,8 +15,8 @@ func ListarArticulos(codigo, nombre string) ([]models.Articulo, error) {
 	if nombre != "" {
 		query = query.Where("nombre = ?", nombre)
 	}
-	result := query.Find(&articulo)
-	return articulo, result.Error
+	result := query.Find(&articulos)
+	return articulos, result.Error
 }
 
 func CrearArticulo(articulo *models.Articulo) error {
