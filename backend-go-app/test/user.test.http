@@ -8,17 +8,17 @@ POST http://localhost:8080/users
 Content-Type: application/json  
 
 {
-  "name": "Leandro",
+  "nombre": "Leandro",
   "email": "leandro@gmail.com"
 }
 
 //actualizar usuario
 ###
-PUT http://localhost:8080/users/1
+PUT http://localhost:8080/users/25
 Content-Type: application/json
 
 {
-  "name": "Leandro Modificado",
+  "nombre": "Leandro Modoaaa",
   "email": "nuevo@example.com"
 }
 

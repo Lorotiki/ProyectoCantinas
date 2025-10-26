@@ -2,6 +2,7 @@ package routes
 
 import (
 	"github.com/Lorotiki/ProyectoCantinas.git/articulo"
+	"github.com/Lorotiki/ProyectoCantinas.git/usuario"
 	"github.com/gin-gonic/gin"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
@@ -12,10 +13,10 @@ func SetRoutes(r *gin.Engine) {
 	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	//RUTAS DE ACCESO A USUARIO
-	// r.GET("/users", controller.GetUsers)
-	// r.POST("/users", controller.CreateUser)
-	// r.DELETE("/users/:id", controller.DeleteUser)
-	// r.PUT("/users/:id", controller.UpdateUser)
+	r.GET("/users", usuario.GetUsers)
+	r.POST("/users", usuario.PostUser)
+	r.DELETE("/users/:id", usuario.DeleteUser)
+	r.PUT("/users/:id", usuario.PutUser)
 
 	//RUTAS DE ACCESO A ARTICULOS
 	r.GET("/articulos", articulo.GetArticulos)

@@ -1,26 +1,25 @@
-package service
+package usuario
 
 import (
-	"github.com/Lorotiki/ProyectoCantinas.git/data"
 	"github.com/Lorotiki/ProyectoCantinas.git/models"
 )
 
 // Peticion de Usuarios
 func FetchUser() ([]models.User, error) {
-	return data.GetAllUsers()
+	return ListarUsers()
 }
 
 // Peticion de agregado
 func AddUser(user *models.User) error {
-	return data.CreateUser(user)
+	return CrearUsers(user)
 }
 
 // Peticion de modificacion
 func ModifyUser(id uint, update models.User) error {
-	return data.UpdateUser(id, update)
+	return ModificarUsers(id, update)
 }
 
 // Peticion de remocion
 func RemoveUser(id uint) error {
-	return data.DeleteUser(id)
+	return EliminarUsers(id)
 }

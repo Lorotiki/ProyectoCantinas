@@ -1,10 +1,9 @@
-package controller
+package usuario
 
 import (
 	"net/http"
 
 	"github.com/Lorotiki/ProyectoCantinas.git/models"
-	"github.com/Lorotiki/ProyectoCantinas.git/service"
 	"github.com/Lorotiki/ProyectoCantinas.git/utils"
 	"github.com/gin-gonic/gin"
 )
@@ -19,7 +18,7 @@ import (
 // @Router /users [get]
 func GetUsers(context *gin.Context) {
 	//Realizo la peticion al service
-	users, err := service.FetchUser()
+	users, err := FetchUser()
 	if err != nil {
 		context.JSON(http.StatusInternalServerError, gin.H{"error": "Error al obtener usuarios"})
 		return
@@ -28,7 +27,7 @@ func GetUsers(context *gin.Context) {
 	context.JSON(http.StatusOK, users)
 }
 
-// CreateUser godoc
+// PostUser godoc
 // @Summary Crea un nuevo usuario
 // @Description Registra un usuario con nombre y email
 // @Tags users
@@ -39,7 +38,7 @@ func GetUsers(context *gin.Context) {
 // @Failure 400 {object} gin.H
 // @Failure 500 {object} gin.H
 // @Router /users [post]
-func CreateUser(context *gin.Context) {
+func PostUser(context *gin.Context) {
 	var user models.User
 	//Leo JSON y valido datos ingresados
 	if err := context.ShouldBindJSON(&user); err != nil {
@@ -47,14 +46,14 @@ func CreateUser(context *gin.Context) {
 		return
 	}
 	//Solicito la creacion del usuario
-	if err := service.AddUser(&user); err != nil {
+	if err := AddUser(&user); err != nil {
 		context.JSON(http.StatusInternalServerError, gin.H{"error": "Error al crear el usuario"})
 		return
 	}
 	context.JSON(http.StatusCreated, gin.H{"message": "Artículo creado correctamente", "data": user})
 }
 
-// UpdateUser godoc
+// PutUser godoc
 // @Summary Actualiza un usuario existente
 // @Description Modifica el nombre y email de un usuario por su ID
 // @Tags users
@@ -66,7 +65,7 @@ func CreateUser(context *gin.Context) {
 // @Failure 400 {object} gin.H
 // @Failure 500 {object} gin.H
 // @Router /users/{id} [put]
-func UpdateUser(context *gin.Context) {
+func PutUser(context *gin.Context) {
 	var update models.User
 	//Leo el JSON y valido datos ingresados
 	if err := context.ShouldBindJSON(&update); err != nil {
@@ -79,7 +78,7 @@ func UpdateUser(context *gin.Context) {
 		context.JSON(http.StatusBadRequest, gin.H{"error": "ID inválido"})
 		return
 	}
-	if err := service.ModifyUser(id, update); err != nil {
+	if err := ModifyUser(id, update); err != nil {
 		context.JSON(http.StatusInternalServerError, gin.H{"error": "Error al actualizar el usuario"})
 		return
 	}
@@ -103,7 +102,7 @@ func DeleteUser(context *gin.Context) {
 		context.JSON(http.StatusBadRequest, gin.H{"error": "ID inválido"})
 		return
 	}
-	if err := service.RemoveUser(id); err != nil {
+	if err := RemoveUser(id); err != nil {
 		context.JSON(http.StatusInternalServerError, gin.H{"error": "Error al eliminar el usuario"})
 		return
 	}
