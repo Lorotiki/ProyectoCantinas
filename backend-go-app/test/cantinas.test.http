@@ -1,0 +1,29 @@
+//listar cantinas
+###
+GET http://localhost:8080/cantinas
+
+//crear cantina
+###
+POST http://localhost:8080/cantinas
+Content-Type: application/json  
+
+{
+    "nombre": "MX1"
+}
+
+//actualizar cantina
+###
+PUT http://localhost:8080/cantinas/4
+Content-Type: application/json
+
+{
+    "nombre": "MD1"
+}
+//eliminar cantina
+###
+DELETE http://localhost:8080/cantinas/2 
+
+
+//LEANDRO LAS CANTINAS SE ENCUENTRAN CARGADAS COMO CORRESPONDE
+// REVISAR LA PROXIMA VEZ SI AUN ESTAN O SI SE REINICIARON CON LA BASE
+// EN CASO DE QUE SE HAYAN REINICIADO HAY Q REVISAR COMO EVITAR Q ESTO PASE

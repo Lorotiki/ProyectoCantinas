@@ -1,0 +1,25 @@
+// Listar Empleados
+###
+GET http://localhost:8080/empleados
+
+//crear cantina
+###
+POST http://localhost:8080/empleados
+Content-Type: application/json  
+
+{
+    "nombre": "Empleado1"
+}
+
+//actualizar cantina
+###
+PUT http://localhost:8080/empleados/1
+Content-Type: application/json
+
+{
+    "nombre": "Empleado modificado"
+}
+//eliminar cantina
+###
+DELETE http://localhost:8080/empleados/2 
+
