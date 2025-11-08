@@ -3,5 +3,6 @@ export interface Articulo{
     codigo: string;
     nombre:string;
     precio: number;
+    fechaAlta: Date;
     activo?: boolean;
 }

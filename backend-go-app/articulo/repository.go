@@ -10,10 +10,10 @@ func ListarArticulos(codigo, nombre string) ([]models.Articulo, error) {
 	query := data.DB.Model(&models.Articulo{})
 	//Cargo condiciones de busqueda
 	if codigo != "" {
-		query = query.Where("codigo = ?", codigo)
+		query = query.Where("codigo LIKE ?", codigo+"%")
 	}
 	if nombre != "" {
-		query = query.Where("nombre = ?", nombre)
+		query = query.Where("nombre LIKE ?", nombre+"%")
 	}
 	result := query.Find(&articulos)
 	return articulos, result.Error
