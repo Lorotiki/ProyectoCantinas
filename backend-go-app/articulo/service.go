@@ -1,11 +1,16 @@
 package articulo
 
 import (
+	"strings"
+
 	"github.com/Lorotiki/ProyectoCantinas.git/models"
 )
 
 // Peticion de articulos
 func FetchArticulo(codigo, nombre string) ([]models.Articulo, error) {
+	// Convertir los parámetros a mayúsculas antes de buscar
+	codigo = strings.ToUpper(codigo)
+	nombre = strings.ToUpper(nombre)
 	return ListarArticulos(codigo, nombre)
 }
 

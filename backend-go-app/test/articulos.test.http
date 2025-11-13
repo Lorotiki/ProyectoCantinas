@@ -2,6 +2,15 @@
 ###
 GET http://localhost:8080/articulos 
 
+//listar areticulos por nombre 
+###
+GET http://localhost:8080/articulos?nombre=y
+
+//listar areticulos por codigo 
+###
+GET http://localhost:8080/articulos?codigo=83
+
+
 //crear articulo
 ###
 POST http://localhost:8080/articulos

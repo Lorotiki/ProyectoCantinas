@@ -36,10 +36,11 @@ export const ArticuloForm = ({initialData, onSuccess}: {
             alert("Articulo grabado correctamente.")
             onSuccess?.();
         } catch (err: any) {
-            if (err.responce?.status === 409) {
-                alert("Existe un articulo con ese codigo.");
-            }else{
-                alert("Error al grabar el articulo.");
+            if (err.response?.status === 409) {
+                const errorMessage = err.response.data?.error || "Ya existe un artículo con ese código";
+                alert(errorMessage);
+            } else {
+                alert("Error al grabar el artículo.");
             }            
         }
     };

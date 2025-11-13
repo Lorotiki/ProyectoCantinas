@@ -15,14 +15,19 @@ import (
 // @Tags artículos
 // @Accept json
 // @Produce json
-// @Param code query string false "Código exacto del artículo"
-// @Param name query string false "Nombre parcial del artículo"
+// @Param codigo query string false "Código exacto del artículo"
+// @Param nombre query string false "Nombre parcial del artículo"
 // @Success 200 {array} models.Articulo
 // @Failure 500 {object} gin.H
 // @Router /articulos [get]
 func GetArticulos(context *gin.Context) {
 	codigo := context.Query("codigo")
 	nombre := context.Query("nombre")
+
+	// Debug: imprimir los parámetros recibidos
+	println("Parámetros recibidos en el controlador:")
+	println("codigo:", codigo)
+	println("nombre:", nombre)
 
 	articulos, err := FetchArticulo(codigo, nombre)
 	if err != nil {
@@ -45,14 +50,14 @@ func GetArticulos(context *gin.Context) {
 // @Failure 500 {object} gin.H
 // @Router /articulos [post]
 func PostArticulo(context *gin.Context) {
-	var arituclo models.Articulo
+	var articulo models.Articulo
 	//Leo JSON y valido datos ingresados
-	if err := context.ShouldBindJSON(&arituclo); err != nil {
+	if err := context.ShouldBindJSON(&articulo); err != nil {
 		context.JSON(http.StatusBadRequest, gin.H{"error": "Datos inválidos"})
 		return
 	}
 	//Solicito la creacion de articulo
-	if err := AddArticulo(&arituclo); err != nil {
+	if err := AddArticulo(&articulo); err != nil {
 		if strings.Contains(err.Error(), "duplicate key") || strings.Contains(err.Error(), "UNIQUE constraint") {
 			context.JSON(http.StatusConflict, gin.H{"error": "Ya existe un artículo con ese codigo"})
 		} else {
@@ -60,7 +65,7 @@ func PostArticulo(context *gin.Context) {
 		}
 		return
 	}
-	context.JSON(http.StatusOK, gin.H{"message": "Artículo creado correctamente", "data": arituclo})
+	context.JSON(http.StatusOK, gin.H{"message": "Artículo creado correctamente", "data": articulo})
 }
 
 // PutArticulo godoc

@@ -40,21 +40,46 @@ export const ListaArticulos = () => {
             if (nombre) {
                 filtros.nombre = nombre;
             }
+            console.log("Filtros enviados:", filtros);
             const res = await articuloService.search(filtros);
+            console.log("Respuesta completa:", res);
+            console.log("Datos recibidos:", res.data);
+            console.log("Tipo de datos:", typeof res.data);
+            console.log("Es array?:", Array.isArray(res.data));
+            
             let data = res.data;
+            
+            // Si data es un objeto con propiedades, intentar extraer el array
+            if (data && typeof data === 'object' && !Array.isArray(data)) {
+                console.log("Data es un objeto, buscando array dentro...");
+                // Puede que venga como { resultados: [...] } o similar
+                if ('resultados' in data) {
+                    data = (data as any).resultados;
+                    console.log("Extrayendo 'resultados':", data);
+                } else if ('data' in data) {
+                    data = (data as any).data;
+                    console.log("Extrayendo 'data':", data);
+                }
+            }
+            
             if (typeof data === "string") {
+                console.log("Data es string, parseando...");
                 try {
                     data = JSON.parse(data);
                 } catch {
                     data = [];
                 }
             }
+            
             if (Array.isArray(data)) {
+                console.log("Seteando artículos:", data.length, "items");
                 setArticulos(data);
             } else {
+                console.log("Data no es array, seteando vacio");
                 setArticulos([]);
             }
         } catch (error) {
+            console.error("Error al cargar articulos:", error);
             alert("Error al cargar los articulos.");
             setArticulos([]);
         }

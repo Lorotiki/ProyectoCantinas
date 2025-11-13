@@ -9,12 +9,15 @@ func ListarArticulos(codigo, nombre string) ([]models.Articulo, error) {
 	var articulos []models.Articulo
 	query := data.DB.Model(&models.Articulo{})
 	//Cargo condiciones de busqueda
+	// Los parámetros ya vienen en mayúsculas del servicio
 	if codigo != "" {
 		query = query.Where("codigo LIKE ?", codigo+"%")
 	}
 	if nombre != "" {
 		query = query.Where("nombre LIKE ?", nombre+"%")
 	}
+	// Ordenar por nombre
+	query = query.Order("nombre ASC")
 	result := query.Find(&articulos)
 	return articulos, result.Error
 }
