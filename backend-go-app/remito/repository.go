@@ -31,17 +31,26 @@ func ListarRemitos() ([]models.RemitoHead, error) {
 
 func CrearRemito(head *models.RemitoHead) error {
 	return data.DB.Transaction(func(tx *gorm.DB) error {
+		// Sanitizar items: quitar filas vacías, aplicar fallback de precio y limpiar puntero Articulo
+		var validItems []models.ItemRemito
 		var total float64
-		//Calculo Total
 		for i := range head.Items {
-			precio := head.Items[i].Precio
-			// Si precio viene en 0 y el artículo existe, tomar precio del artículo
-			if precio == 0 && head.Items[i].Articulo != nil && head.Items[i].Articulo.Precio > 0 {
-				precio = head.Items[i].Articulo.Precio
+			it := head.Items[i]
+			// Ignorar filas completamente vacías
+			if it.ArticuloID == 0 && it.Cantidad == 0 && it.Precio == 0 {
+				continue
 			}
-			subTotal := float64(head.Items[i].Cantidad) * precio
+			precio := it.Precio
+			if precio == 0 && it.Articulo != nil && it.Articulo.Precio > 0 {
+				precio = it.Articulo.Precio
+			}
+			it.Precio = precio // Persistir precio final
+			it.Articulo = nil  // Evitar que GORM intente crear/actualizar la asociación completa
+			subTotal := float64(it.Cantidad) * precio
 			total += subTotal
+			validItems = append(validItems, it)
 		}
+		head.Items = validItems
 		head.Total = total
 
 		if err := tx.Create(head).Error; err != nil {
@@ -55,7 +64,6 @@ func CrearRemito(head *models.RemitoHead) error {
 				return err
 			}
 		}
-
 		return nil
 	})
 }
@@ -69,42 +77,45 @@ func ModificarRemito(id uint, update models.RemitoHead) error {
 			}
 			return err
 		}
-		// Corregir asignación de EmpleadoID
 		actual.EmpleadoID = update.EmpleadoID
 		actual.CantinaID = update.CantinaID
-
 		if !update.Fecha.IsZero() {
 			actual.Fecha = update.Fecha
 		}
 
-		if err := tx.Where("remito_id = ?", actual.ID).Delete(&models.ItemRemito{}).Error; err != nil {
-			return err
-		}
-
+		// Construir lista saneada de items nuevos
+		var validItems []models.ItemRemito
 		var total float64
 		for i := range update.Items {
-			precio := update.Items[i].Precio
-			if precio == 0 && update.Items[i].Articulo != nil && update.Items[i].Articulo.Precio > 0 {
-				precio = update.Items[i].Articulo.Precio
+			it := update.Items[i]
+			if it.ArticuloID == 0 && it.Cantidad == 0 && it.Precio == 0 {
+				continue
 			}
-			subTotal := float64(update.Items[i].Cantidad) * precio
+			precio := it.Precio
+			if precio == 0 && it.Articulo != nil && it.Articulo.Precio > 0 {
+				precio = it.Articulo.Precio
+			}
+			it.Precio = precio
+			it.Articulo = nil
+			subTotal := float64(it.Cantidad) * precio
 			total += subTotal
+			validItems = append(validItems, it)
 		}
 		actual.Total = total
 
-		// Reemplazar items: borrar existentes y crear nuevos
+		// Borrar items existentes y crear los nuevos
 		if err := tx.Where("remito_id = ?", actual.ID).Delete(&models.ItemRemito{}).Error; err != nil {
 			return err
 		}
-		for i := range update.Items {
-			update.Items[i].RemitoID = actual.ID
+		for i := range validItems {
+			validItems[i].RemitoID = actual.ID
 		}
-		if len(update.Items) > 0 {
-			if err := tx.Create(&update.Items).Error; err != nil {
+		if len(validItems) > 0 {
+			if err := tx.Create(&validItems).Error; err != nil {
 				return err
 			}
 		}
-		actual.Items = update.Items
+		actual.Items = validItems
 		if err := tx.Save(&actual).Error; err != nil {
 			return err
 		}
