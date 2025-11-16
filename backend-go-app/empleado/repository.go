@@ -10,8 +10,9 @@ func ListarEmpleado(nombre string) ([]models.Empleado, error) {
 	query := data.DB.Model(&models.Empleado{})
 	//Cargo condiciones de busqueda
 	if nombre != "" {
-		query = query.Where("nombre = ?", nombre)
+		query = query.Where("nombre = ?", nombre+"%")
 	}
+	query = query.Order("nombre ASC")
 	result := query.Find(&empleado)
 	return empleado, result.Error
 }

@@ -1,8 +1,13 @@
 package cantinas
 
-import "github.com/Lorotiki/ProyectoCantinas.git/models"
+import (
+	"strings"
+
+	"github.com/Lorotiki/ProyectoCantinas.git/models"
+)
 
 func FetchCantinas(nombre string) ([]models.Cantina, error) {
+	nombre = strings.ToUpper((nombre))
 	return ListarCantinas(nombre)
 }
 

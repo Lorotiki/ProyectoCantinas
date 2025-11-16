@@ -1,8 +1,13 @@
 package empleado
 
-import "github.com/Lorotiki/ProyectoCantinas.git/models"
+import (
+	"strings"
+
+	"github.com/Lorotiki/ProyectoCantinas.git/models"
+)
 
 func FetchEmpleado(nombre string) ([]models.Empleado, error) {
+	nombre = strings.ToUpper(nombre)
 	return ListarEmpleado(nombre)
 }
 
