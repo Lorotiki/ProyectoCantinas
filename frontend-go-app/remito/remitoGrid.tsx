@@ -48,6 +48,29 @@ export const RemitoGrid = () => {
         }
     };
 
+    const descargar = async (id: number, formato: 'pdf' | 'txt') => {
+        try {
+            const res = formato === 'pdf'
+                ? await remitoService.downloadPdf(id)
+                : await remitoService.downloadTxt(id);
+
+            const blob = new Blob([
+                res.data
+            ], { type: formato === 'pdf' ? 'application/pdf' : 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `remito_${id}.${formato}`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Error al descargar:', error);
+            alert('No se pudo descargar el archivo');
+        }
+    };
+
     useEffect(() => {
         listarRemitos();
     }, []);
@@ -198,11 +221,41 @@ export const RemitoGrid = () => {
                                                 border: 'none',
                                                 borderRadius: 4,
                                                 padding: '0.4rem 0.8rem',
-                                                cursor: 'pointer'
+                                                cursor: 'pointer',
+                                                marginRight: '0.5rem'
                                             }}
                                             title="Eliminar"
                                         >
                                             🗑️
+                                        </button>
+                                        <button
+                                            onClick={() => descargar(remito.id!, 'pdf')}
+                                            style={{
+                                                background: '#17a2b8',
+                                                color: '#fff',
+                                                border: 'none',
+                                                borderRadius: 4,
+                                                padding: '0.4rem 0.8rem',
+                                                cursor: 'pointer',
+                                                marginRight: '0.5rem'
+                                            }}
+                                            title="Descargar PDF"
+                                        >
+                                            ⬇️ PDF
+                                        </button>
+                                        <button
+                                            onClick={() => descargar(remito.id!, 'txt')}
+                                            style={{
+                                                background: '#6c757d',
+                                                color: '#fff',
+                                                border: 'none',
+                                                borderRadius: 4,
+                                                padding: '0.4rem 0.8rem',
+                                                cursor: 'pointer'
+                                            }}
+                                            title="Descargar TXT"
+                                        >
+                                            ⬇️ TXT
                                         </button>
                                     </td>
                                 </tr>

@@ -12,5 +12,5 @@ type RemitoHead struct {
 	CantinaID  uint         `json:"cantina_id"`
 	Cantina    Cantina      `gorm:"foreignKey:CantinaID" json:"cantina"`
 	Total      float64      `json:"total"`
-	Items      []RemitoItem `gorm:"foreignKey:RemitoID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE" json:"items"`
+	Items      []ItemRemito `gorm:"foreignKey:RemitoID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE" json:"items"`
 }
