@@ -8,6 +8,291 @@ import { articuloService } from "../articulo/articuloService.js";
 import { empleadoService } from "../empleado/empleadoService.js";
 import { cantinaService } from "../cantina/cantinaService.js";
 
+// Componente auxiliar para cada fila de la grilla
+const RemitoItemRow = ({ 
+    item, 
+    index, 
+    articulos, 
+    actualizarItem, 
+    eliminarItem 
+}: {
+    item: RemitoItem;
+    index: number;
+    articulos: Articulo[];
+    actualizarItem: (index: number, campo: keyof RemitoItem, valor: any) => void;
+    eliminarItem: (index: number) => void;
+}) => {
+    const [busqueda, setBusqueda] = useState('');
+    const [mostrarResultados, setMostrarResultados] = useState(false);
+    const [selectedIndex, setSelectedIndex] = useState(-1);
+    
+    const articulosFiltrados = busqueda.length >= 2
+        ? articulos.filter(art => 
+            art.codigo.toUpperCase().includes(busqueda.toUpperCase()) ||
+            art.nombre.toUpperCase().includes(busqueda.toUpperCase())
+        ).slice(0, 10)
+        : [];
+
+    const seleccionarArticulo = (articulo: Articulo) => {
+        actualizarItem(index, 'articulo_id', articulo.id);
+        setBusqueda('');
+        setMostrarResultados(false);
+        setSelectedIndex(-1);
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (!mostrarResultados || articulosFiltrados.length === 0) return;
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setSelectedIndex(prev => 
+                prev < articulosFiltrados.length - 1 ? prev + 1 : prev
+            );
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            setSelectedIndex(prev => prev > 0 ? prev - 1 : 0);
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (selectedIndex >= 0 && selectedIndex < articulosFiltrados.length) {
+                seleccionarArticulo(articulosFiltrados[selectedIndex]!);
+            }
+        } else if (e.key === 'Escape') {
+            setMostrarResultados(false);
+            setSelectedIndex(-1);
+        }
+    };
+
+    const limpiarArticulo = () => {
+        actualizarItem(index, 'articulo_id', 0);
+        actualizarItem(index, 'articulo', undefined);
+        setBusqueda('');
+    };
+
+    const estilosCelda = {
+        padding: 0,
+        borderRight: '1px solid #e0e0e0',
+        borderBottom: '1px solid #e0e0e0',
+        background: '#fff',
+        position: 'relative' as const
+    };
+
+    const estiloInput = {
+        width: '100%',
+        border: 'none',
+        padding: '6px 8px',
+        background: 'transparent',
+        fontSize: '13px',
+        fontFamily: 'inherit',
+        outline: 'none',
+        boxSizing: 'border-box' as const
+    };
+
+    return (
+        <tr
+            onMouseEnter={(e) => e.currentTarget.style.background = '#f9f9f9'}
+            onMouseLeave={(e) => e.currentTarget.style.background = '#fff'}
+        >
+            <td style={estilosCelda}>
+                {item.articulo ? (
+                    <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        padding: '6px 8px',
+                        fontSize: '13px'
+                    }}>
+                        <span style={{ flex: 1 }}>
+                            <strong style={{ color: '#0066cc' }}>{item.articulo.codigo}</strong>
+                            {' - '}
+                            <span>{item.articulo.nombre}</span>
+                        </span>
+                        <button
+                            type="button"
+                            onClick={limpiarArticulo}
+                            style={{
+                                background: '#f0f0f0',
+                                border: '1px solid #d0d0d0',
+                                borderRadius: 3,
+                                width: 20,
+                                height: 20,
+                                cursor: 'pointer',
+                                fontSize: '11px',
+                                color: '#666',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                padding: 0
+                            }}
+                            title="Limpiar artículo"
+                        >
+                            ✕
+                        </button>
+                    </div>
+                ) : (
+                    <div style={{ position: 'relative' }}>
+                        <input
+                            type="text"
+                            placeholder="Escriba código o descripción..."
+                            value={busqueda}
+                            onChange={(e) => {
+                                setBusqueda(e.target.value);
+                                setMostrarResultados(e.target.value.length >= 2);
+                                setSelectedIndex(-1);
+                            }}
+                            onKeyDown={handleKeyDown}
+                            onFocus={(e) => {
+                                e.target.style.border = '2px solid #4a90e2';
+                                busqueda.length >= 2 && setMostrarResultados(true);
+                            }}
+                            onBlur={(e) => {
+                                e.target.style.border = 'none';
+                                setTimeout(() => setMostrarResultados(false), 200);
+                            }}
+                            style={{
+                                ...estiloInput,
+                                border: 'none'
+                            }}
+                        />
+                        {mostrarResultados && articulosFiltrados.length > 0 && (
+                            <div style={{
+                                position: 'absolute',
+                                top: '100%',
+                                left: 0,
+                                right: 0,
+                                background: '#fff',
+                                border: '1px solid #a6a6a6',
+                                maxHeight: 250,
+                                overflowY: 'auto',
+                                zIndex: 1000,
+                                boxShadow: '2px 2px 5px rgba(0,0,0,0.2)'
+                            }}>
+                                {articulosFiltrados.map((art, idx) => (
+                                    <div
+                                        key={art.id}
+                                        onClick={() => seleccionarArticulo(art)}
+                                        style={{
+                                            padding: '6px 8px',
+                                            cursor: 'pointer',
+                                            borderBottom: '1px solid #e0e0e0',
+                                            fontSize: '13px',
+                                            background: idx === selectedIndex ? '#cce8ff' : '#fff'
+                                        }}
+                                        onMouseEnter={(e) => {
+                                            setSelectedIndex(idx);
+                                            e.currentTarget.style.background = '#cce8ff';
+                                        }}
+                                        onMouseLeave={(e) => {
+                                            if (idx !== selectedIndex) {
+                                                e.currentTarget.style.background = '#fff';
+                                            }
+                                        }}
+                                    >
+                                        <strong style={{ color: '#0066cc' }}>{art.codigo}</strong>
+                                        {' - '}
+                                        {art.nombre}
+                                        <span style={{ color: '#666', marginLeft: '8px', fontSize: '12px' }}>
+                                            ${art.precio.toFixed(2)}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                        {mostrarResultados && busqueda.length >= 2 && articulosFiltrados.length === 0 && (
+                            <div style={{
+                                position: 'absolute',
+                                top: '100%',
+                                left: 0,
+                                right: 0,
+                                background: '#fff',
+                                border: '1px solid #a6a6a6',
+                                padding: '8px',
+                                zIndex: 1000,
+                                color: '#666',
+                                fontSize: '13px',
+                                boxShadow: '2px 2px 5px rgba(0,0,0,0.2)'
+                            }}>
+                                No se encontraron resultados
+                            </div>
+                        )}
+                    </div>
+                )}
+            </td>
+            <td style={estilosCelda}>
+                <input
+                    type="number"
+                    min="1"
+                    value={item.cantidad}
+                    onChange={(e) => actualizarItem(index, 'cantidad', Number(e.target.value))}
+                    onFocus={(e) => {
+                        e.target.style.border = '2px solid #4a90e2';
+                        e.target.select();
+                    }}
+                    onBlur={(e) => e.target.style.border = 'none'}
+                    style={{
+                        ...estiloInput,
+                        textAlign: 'center'
+                    }}
+                />
+            </td>
+            <td style={estilosCelda}>
+                <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={item.precio}
+                    onChange={(e) => actualizarItem(index, 'precio', Number(e.target.value))}
+                    onFocus={(e) => {
+                        e.target.style.border = '2px solid #4a90e2';
+                        e.target.select();
+                    }}
+                    onBlur={(e) => e.target.style.border = 'none'}
+                    style={{
+                        ...estiloInput,
+                        textAlign: 'right'
+                    }}
+                />
+            </td>
+            <td style={{
+                ...estilosCelda,
+                padding: '6px 8px',
+                textAlign: 'right',
+                fontWeight: 600,
+                background: '#f9f9f9',
+                color: '#333'
+            }}>
+                ${item.subTotal?.toFixed(2) || '0.00'}
+            </td>
+            <td style={{
+                padding: '4px',
+                textAlign: 'center',
+                borderBottom: '1px solid #e0e0e0',
+                background: '#fafafa'
+            }}>
+                <button
+                    type="button"
+                    onClick={() => eliminarItem(index)}
+                    style={{
+                        background: '#fff',
+                        border: '1px solid #d0d0d0',
+                        borderRadius: 3,
+                        width: 24,
+                        height: 24,
+                        cursor: 'pointer',
+                        fontSize: '14px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: 0,
+                        margin: '0 auto'
+                    }}
+                    title="Eliminar fila"
+                >
+                    ✕
+                </button>
+            </td>
+        </tr>
+    );
+};
+
 export const RemitoForm = ({ initialData, onSuccess }: {
     initialData?: RemitoHead | null;
     onSuccess?: () => void;
@@ -343,243 +628,17 @@ export const RemitoForm = ({ initialData, onSuccess }: {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {remito.items.map((item, index) => {
-                                    const [busqueda, setBusqueda] = useState('');
-                                    const [mostrarResultados, setMostrarResultados] = useState(false);
-                                    
-                                    const articulosFiltrados = busqueda.length >= 2
-                                        ? articulos.filter(art => 
-                                            art.codigo.toUpperCase().includes(busqueda.toUpperCase()) ||
-                                            art.nombre.toUpperCase().includes(busqueda.toUpperCase())
-                                        ).slice(0, 10)
-                                        : [];
-
-                                    const seleccionarArticulo = (articulo: Articulo) => {
-                                        actualizarItem(index, 'articulo_id', articulo.id);
-                                        setBusqueda('');
-                                        setMostrarResultados(false);
-                                    };
-
-                                    const estilosCelda = {
-                                        padding: 0,
-                                        borderRight: '1px solid #e0e0e0',
-                                        borderBottom: '1px solid #e0e0e0',
-                                        background: '#fff',
-                                        position: 'relative' as const
-                                    };
-
-                                    const estiloInput = {
-                                        width: '100%',
-                                        border: 'none',
-                                        padding: '6px 8px',
-                                        background: 'transparent',
-                                        fontSize: '13px',
-                                        fontFamily: 'inherit',
-                                        outline: 'none',
-                                        boxSizing: 'border-box' as const
-                                    };
-
-                                    return (
-                                        <tr
+                                    {remito.items.map((item, index) => (
+                                        <RemitoItemRow
                                             key={index}
-                                            style={{
-                                                background: '#fff',
-                                                transition: 'background 0.1s'
-                                            }}
-                                            onMouseEnter={(e) => e.currentTarget.style.background = '#f9f9f9'}
-                                            onMouseLeave={(e) => e.currentTarget.style.background = '#fff'}
-                                        >
-                                            <td style={estilosCelda}>
-                                                {item.articulo ? (
-                                                    <div style={{
-                                                        display: 'flex',
-                                                        alignItems: 'center',
-                                                        padding: '6px 8px',
-                                                        fontSize: '13px'
-                                                    }}>
-                                                        <span style={{ flex: 1 }}>
-                                                            <strong style={{ color: '#0066cc' }}>{item.articulo.codigo}</strong>
-                                                            {' - '}
-                                                            <span>{item.articulo.nombre}</span>
-                                                        </span>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => actualizarItem(index, 'articulo_id', 0)}
-                                                            style={{
-                                                                background: '#f0f0f0',
-                                                                border: '1px solid #d0d0d0',
-                                                                borderRadius: 3,
-                                                                width: 20,
-                                                                height: 20,
-                                                                cursor: 'pointer',
-                                                                fontSize: '11px',
-                                                                color: '#666',
-                                                                display: 'flex',
-                                                                alignItems: 'center',
-                                                                justifyContent: 'center',
-                                                                padding: 0
-                                                            }}
-                                                            title="Limpiar"
-                                                        >
-                                                            ✕
-                                                        </button>
-                                                    </div>
-                                                ) : (
-                                                    <div style={{ position: 'relative' }}>
-                                                        <input
-                                                            type="text"
-                                                            placeholder="Escriba código o descripción..."
-                                                            value={busqueda}
-                                                            onChange={(e) => {
-                                                                setBusqueda(e.target.value);
-                                                                setMostrarResultados(e.target.value.length >= 2);
-                                                            }}
-                                                            onFocus={(e) => {
-                                                                e.target.style.border = '2px solid #4a90e2';
-                                                                busqueda.length >= 2 && setMostrarResultados(true);
-                                                            }}
-                                                            onBlur={(e) => {
-                                                                e.target.style.border = 'none';
-                                                                setTimeout(() => setMostrarResultados(false), 200);
-                                                            }}
-                                                            style={{
-                                                                ...estiloInput,
-                                                                border: 'none'
-                                                            }}
-                                                        />
-                                                        {mostrarResultados && articulosFiltrados.length > 0 && (
-                                                            <div style={{
-                                                                position: 'absolute',
-                                                                top: '100%',
-                                                                left: 0,
-                                                                right: 0,
-                                                                background: '#fff',
-                                                                border: '1px solid #a6a6a6',
-                                                                maxHeight: 250,
-                                                                overflowY: 'auto',
-                                                                zIndex: 1000,
-                                                                boxShadow: '2px 2px 5px rgba(0,0,0,0.2)'
-                                                            }}>
-                                                                {articulosFiltrados.map(art => (
-                                                                    <div
-                                                                        key={art.id}
-                                                                        onClick={() => seleccionarArticulo(art)}
-                                                                        style={{
-                                                                            padding: '6px 8px',
-                                                                            cursor: 'pointer',
-                                                                            borderBottom: '1px solid #e0e0e0',
-                                                                            fontSize: '13px'
-                                                                        }}
-                                                                        onMouseEnter={(e) => e.currentTarget.style.background = '#cce8ff'}
-                                                                        onMouseLeave={(e) => e.currentTarget.style.background = '#fff'}
-                                                                    >
-                                                                        <strong style={{ color: '#0066cc' }}>{art.codigo}</strong>
-                                                                        {' - '}
-                                                                        {art.nombre}
-                                                                        <span style={{ color: '#666', marginLeft: '8px', fontSize: '12px' }}>
-                                                                            ${art.precio.toFixed(2)}
-                                                                        </span>
-                                                                    </div>
-                                                                ))}
-                                                            </div>
-                                                        )}
-                                                        {mostrarResultados && busqueda.length >= 2 && articulosFiltrados.length === 0 && (
-                                                            <div style={{
-                                                                position: 'absolute',
-                                                                top: '100%',
-                                                                left: 0,
-                                                                right: 0,
-                                                                background: '#fff',
-                                                                border: '1px solid #a6a6a6',
-                                                                padding: '8px',
-                                                                zIndex: 1000,
-                                                                color: '#666',
-                                                                fontSize: '13px',
-                                                                boxShadow: '2px 2px 5px rgba(0,0,0,0.2)'
-                                                            }}>
-                                                                No se encontraron resultados
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                )}
-                                            </td>
-                                            <td style={estilosCelda}>
-                                                <input
-                                                    type="number"
-                                                    min="1"
-                                                    value={item.cantidad}
-                                                    onChange={(e) => actualizarItem(index, 'cantidad', Number(e.target.value))}
-                                                    onFocus={(e) => {
-                                                        e.target.style.border = '2px solid #4a90e2';
-                                                        e.target.select();
-                                                    }}
-                                                    onBlur={(e) => e.target.style.border = 'none'}
-                                                    style={{
-                                                        ...estiloInput,
-                                                        textAlign: 'center'
-                                                    }}
-                                                />
-                                            </td>
-                                            <td style={estilosCelda}>
-                                                <input
-                                                    type="number"
-                                                    step="0.01"
-                                                    min="0"
-                                                    value={item.precio}
-                                                    onChange={(e) => actualizarItem(index, 'precio', Number(e.target.value))}
-                                                    onFocus={(e) => {
-                                                        e.target.style.border = '2px solid #4a90e2';
-                                                        e.target.select();
-                                                    }}
-                                                    onBlur={(e) => e.target.style.border = 'none'}
-                                                    style={{
-                                                        ...estiloInput,
-                                                        textAlign: 'right'
-                                                    }}
-                                                />
-                                            </td>
-                                            <td style={{
-                                                ...estilosCelda,
-                                                padding: '6px 8px',
-                                                textAlign: 'right',
-                                                fontWeight: 600,
-                                                background: '#f9f9f9',
-                                                color: '#333'
-                                            }}>
-                                                ${item.subTotal?.toFixed(2) || '0.00'}
-                                            </td>
-                                            <td style={{
-                                                padding: '4px',
-                                                textAlign: 'center',
-                                                borderBottom: '1px solid #e0e0e0',
-                                                background: '#fafafa'
-                                            }}>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => eliminarItem(index)}
-                                                    style={{
-                                                        background: '#fff',
-                                                        border: '1px solid #d0d0d0',
-                                                        borderRadius: 3,
-                                                        width: 24,
-                                                        height: 24,
-                                                        cursor: 'pointer',
-                                                        fontSize: '14px',
-                                                        display: 'flex',
-                                                        alignItems: 'center',
-                                                        justifyContent: 'center',
-                                                        padding: 0,
-                                                        margin: '0 auto'
-                                                    }}
-                                                    title="Eliminar fila"
-                                                >
-                                                    ✕
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    );
-                                })}
-                            </tbody>
+                                            item={item}
+                                            index={index}
+                                            articulos={articulos}
+                                            actualizarItem={actualizarItem}
+                                            eliminarItem={eliminarItem}
+                                        />
+                                    ))}
+                                </tbody>
                             <tfoot>
                                 <tr style={{ 
                                     background: 'linear-gradient(180deg, #e8e8e8, #d0d0d0)',
