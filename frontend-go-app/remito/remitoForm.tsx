@@ -26,6 +26,16 @@ const RemitoItemRow = ({
     const [mostrarResultados, setMostrarResultados] = useState(false);
     const [selectedIndex, setSelectedIndex] = useState(-1);
     
+    const focusCell = (row: number, col: 'articulo' | 'cantidad' | 'precio') => {
+        const el = document.querySelector(
+            `input[data-row-index="${row}"][data-col="${col}"]`
+        ) as HTMLInputElement | null;
+        if (el) {
+            el.focus();
+            try { el.select?.(); } catch {}
+        }
+    };
+    
     const articulosFiltrados = busqueda.length >= 2
         ? articulos.filter(art => 
             art.codigo.toUpperCase().includes(busqueda.toUpperCase()) ||
@@ -33,14 +43,30 @@ const RemitoItemRow = ({
         ).slice(0, 10)
         : [];
 
+    // Si solo hay una coincidencia, seleccionarla automáticamente
+    useEffect(() => {
+        if (busqueda.length >= 2) {
+            const matches = articulos.filter(art =>
+                art.codigo.toUpperCase().includes(busqueda.toUpperCase()) ||
+                art.nombre.toUpperCase().includes(busqueda.toUpperCase())
+            );
+            if (matches.length === 1 && matches[0]) {
+                seleccionarArticulo(matches[0] as Articulo);
+            }
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [busqueda, articulos]);
+
     const seleccionarArticulo = (articulo: Articulo) => {
         actualizarItem(index, 'articulo_id', articulo.id);
         setBusqueda('');
         setMostrarResultados(false);
         setSelectedIndex(-1);
+        // Ir a siguiente columna (Cantidad)
+        setTimeout(() => focusCell(index, 'cantidad'), 0);
     };
 
-    const handleKeyDown = (e: React.KeyboardEvent) => {
+    const handleKeyDown = (e: any) => {
         if (!mostrarResultados || articulosFiltrados.length === 0) return;
 
         if (e.key === 'ArrowDown') {
@@ -55,18 +81,16 @@ const RemitoItemRow = ({
             e.preventDefault();
             if (selectedIndex >= 0 && selectedIndex < articulosFiltrados.length) {
                 seleccionarArticulo(articulosFiltrados[selectedIndex]!);
-            }
+            } else if (articulosFiltrados.length === 1) {
+                seleccionarArticulo(articulosFiltrados[0]!);
+            } // de lo contrario, no hacer nada ni mover foco
         } else if (e.key === 'Escape') {
             setMostrarResultados(false);
             setSelectedIndex(-1);
         }
     };
 
-    const limpiarArticulo = () => {
-        actualizarItem(index, 'articulo_id', 0);
-        actualizarItem(index, 'articulo', undefined);
-        setBusqueda('');
-    };
+    // Botón de limpiar artículo eliminado por requerimiento
 
     const estilosCelda = {
         padding: 0,
@@ -100,32 +124,11 @@ const RemitoItemRow = ({
                         padding: '6px 8px',
                         fontSize: '13px'
                     }}>
-                        <span style={{ flex: 1 }}>
+                        <span>
                             <strong style={{ color: '#0066cc' }}>{item.articulo.codigo}</strong>
                             {' - '}
                             <span>{item.articulo.nombre}</span>
                         </span>
-                        <button
-                            type="button"
-                            onClick={limpiarArticulo}
-                            style={{
-                                background: '#f0f0f0',
-                                border: '1px solid #d0d0d0',
-                                borderRadius: 3,
-                                width: 20,
-                                height: 20,
-                                cursor: 'pointer',
-                                fontSize: '11px',
-                                color: '#666',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                padding: 0
-                            }}
-                            title="Limpiar artículo"
-                        >
-                            ✕
-                        </button>
                     </div>
                 ) : (
                     <div style={{ position: 'relative' }}>
@@ -151,6 +154,8 @@ const RemitoItemRow = ({
                                 ...estiloInput,
                                 border: 'none'
                             }}
+                            data-row-index={index}
+                            data-col="articulo"
                         />
                         {mostrarResultados && articulosFiltrados.length > 0 && (
                             <div style={{
@@ -222,15 +227,27 @@ const RemitoItemRow = ({
                     min="1"
                     value={item.cantidad}
                     onChange={(e) => actualizarItem(index, 'cantidad', Number(e.target.value))}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            focusCell(index, 'precio');
+                        }
+                    }}
                     onFocus={(e) => {
                         e.target.style.border = '2px solid #4a90e2';
                         e.target.select();
                     }}
                     onBlur={(e) => e.target.style.border = 'none'}
+                    disabled={!item.articulo_id}
                     style={{
                         ...estiloInput,
-                        textAlign: 'center'
+                        textAlign: 'center',
+                        background: !item.articulo_id ? '#f5f5f5' : 'transparent',
+                        color: !item.articulo_id ? '#999' : '#000',
+                        cursor: !item.articulo_id ? 'not-allowed' : 'text'
                     }}
+                    data-row-index={index}
+                    data-col="cantidad"
                 />
             </td>
             <td style={estilosCelda}>
@@ -240,15 +257,28 @@ const RemitoItemRow = ({
                     min="0"
                     value={item.precio}
                     onChange={(e) => actualizarItem(index, 'precio', Number(e.target.value))}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            // Pasar a la siguiente fila, primera columna
+                            focusCell(index + 1, 'articulo');
+                        }
+                    }}
                     onFocus={(e) => {
                         e.target.style.border = '2px solid #4a90e2';
                         e.target.select();
                     }}
                     onBlur={(e) => e.target.style.border = 'none'}
+                    disabled={!item.articulo_id}
                     style={{
                         ...estiloInput,
-                        textAlign: 'right'
+                        textAlign: 'right',
+                        background: !item.articulo_id ? '#f5f5f5' : 'transparent',
+                        color: !item.articulo_id ? '#999' : '#000',
+                        cursor: !item.articulo_id ? 'not-allowed' : 'text'
                     }}
+                    data-row-index={index}
+                    data-col="precio"
                 />
             </td>
             <td style={{
