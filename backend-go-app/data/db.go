@@ -31,7 +31,7 @@ func InitDb() error {
 	}
 
 	//Migro datos de usuario
-	err = DB.AutoMigrate(&models.User{}, &models.Articulo{}, &models.Cantina{}, &models.Empleado{})
+	err = DB.AutoMigrate(&models.User{}, &models.Articulo{}, &models.Cantina{}, &models.Empleado{}, &models.RemitoHead{}, &models.RemitoItem{})
 	if err != nil {
 		return fmt.Errorf("error en migracion Usuarios: %V", err)
 	}

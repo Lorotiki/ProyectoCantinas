@@ -4,6 +4,7 @@ import (
 	"github.com/Lorotiki/ProyectoCantinas.git/articulo"
 	"github.com/Lorotiki/ProyectoCantinas.git/cantinas"
 	"github.com/Lorotiki/ProyectoCantinas.git/empleado"
+	"github.com/Lorotiki/ProyectoCantinas.git/remito"
 	"github.com/Lorotiki/ProyectoCantinas.git/usuario"
 	"github.com/gin-gonic/gin"
 	swaggerFiles "github.com/swaggo/files"
@@ -37,4 +38,11 @@ func SetRoutes(r *gin.Engine) {
 	r.POST("/empleados", empleado.PostEmpleado)
 	r.DELETE("/empleados/:id", empleado.DeleteEmpleado)
 	r.PUT("/empleados/:id", empleado.PutEmpleado)
+
+	//RUTAS DE ACCESO A REMITOS
+	r.GET("/remitos", remito.GetRemitos)
+	r.POST("/remitos", remito.PostRemito)
+	r.DELETE("/remitos/:id", remito.DeleteRemito)
+	r.PUT("/remitos/:id", remito.PutRemito)
+
 }
