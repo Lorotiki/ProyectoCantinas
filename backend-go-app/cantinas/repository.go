@@ -9,9 +9,10 @@ func ListarCantinas(nombre string) ([]models.Cantina, error) {
 	var cantinas []models.Cantina
 	query := data.DB.Model(&models.Cantina{})
 	if nombre != "" {
-		query = query.Where("nombre = ?", nombre+"%")
+		// Búsqueda parcial insensible a mayúsculas (nombre ya viene upper desde servicio)
+		query = query.Where("nombre LIKE ?", "%"+nombre+"%")
 	}
-	query = query.Order("nomre ASC")
+	query = query.Order("nombre ASC")
 	result := query.Find(&cantinas)
 	return cantinas, result.Error
 }
