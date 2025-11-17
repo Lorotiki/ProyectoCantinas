@@ -77,9 +77,9 @@ func GetRemitoPDF(c *gin.Context) {
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 		return
 	}
-	c.Header("Content-Type", "aplication/pdf")
-	c.Header("Content-Disposition", fmt.Sprintf(`attachment; filename=remito_%d.pdf`, id64))
-	c.Data(http.StatusOK, "aplication/pdf", content)
+	c.Header("Content-Type", "application/pdf")
+	c.Header("Content-Disposition", fmt.Sprintf(`attachment; filename="remito_%d.pdf"`, id64))
+	c.Data(http.StatusOK, "application/pdf", content)
 }
 
 func GetRemitoTXT(c *gin.Context) {
@@ -94,7 +94,7 @@ func GetRemitoTXT(c *gin.Context) {
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 		return
 	}
-	c.Header("Content-Type", "text/plain; chatset=utf-8")
-	c.Header("content-Disposition", fmt.Sprintf(`attachment; filename=remito_%d.txt`, id64))
+	c.Header("Content-Type", "text/plain; charset=utf-8")
+	c.Header("Content-Disposition", fmt.Sprintf(`attachment; filename="remito_%d.txt"`, id64))
 	c.Data(http.StatusOK, "text/plain; charset=utf-8", content)
 }

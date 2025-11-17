@@ -41,7 +41,7 @@ func CrearRemito(head *models.RemitoHead) error {
 				continue
 			}
 			precio := it.Precio
-			if precio == 0 && it.Articulo != nil && it.Articulo.Precio > 0 {
+			if it.Articulo != nil && precio == 0 && it.Articulo.Precio > 0 {
 				precio = it.Articulo.Precio
 			}
 			it.Precio = precio // Persistir precio final
@@ -56,7 +56,9 @@ func CrearRemito(head *models.RemitoHead) error {
 		if err := tx.Create(head).Error; err != nil {
 			return err
 		}
+		// Resetear IDs y asignar RemitoID a cada item
 		for i := range head.Items {
+			head.Items[i].ID = 0 // Forzar nuevo ID
 			head.Items[i].RemitoID = head.ID
 		}
 		if len(head.Items) > 0 {
@@ -108,6 +110,7 @@ func ModificarRemito(id uint, update models.RemitoHead) error {
 			return err
 		}
 		for i := range validItems {
+			validItems[i].ID = 0 // Forzar nuevo ID
 			validItems[i].RemitoID = actual.ID
 		}
 		if len(validItems) > 0 {

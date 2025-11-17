@@ -1,0 +1,88 @@
+//listar remitos
+###
+GET http://localhost:8080/remitos
+
+//obtener remito por ID
+###
+GET http://localhost:8080/remitos/1
+
+//crear un nuevo remito
+###
+POST http://localhost:8080/remitos
+Content-Type: application/json  
+
+{
+    "empleado_id": 1,
+    "cantina_id": 1,
+    "fecha": "2024-11-17T10:30:00Z",
+    "items": [
+        {
+            "articulo_id": 460,
+            "cantidad": 5,
+            "precio": 2700.00
+        },
+        {
+            "articulo_id": 461,
+            "cantidad": 3,
+            "precio": 1500.50
+        }
+    ]
+}
+
+//crear remito con múltiples items
+###
+POST http://localhost:8080/remitos
+Content-Type: application/json  
+
+{
+    "empleado_id": 2,
+    "cantina_id": 1,
+    "fecha": "2024-11-17T14:00:00Z",
+    "items": [
+        {
+            "articulo_id": 300,
+            "cantidad": 10,
+            "precio": 2700.00
+        },
+        {
+            "articulo_id": 301,
+            "cantidad": 5,
+            "precio": 3200.00
+        },
+        {
+            "articulo_id": 302,
+            "cantidad": 2,
+            "precio": 5500.00
+        }
+    ]
+}
+
+//actualizar remito
+###
+PUT http://localhost:8080/remitos/1
+Content-Type: application/json
+
+{
+    "empleado_id": 1,
+    "cantina_id": 2,
+    "fecha": "2024-11-17T16:00:00Z",
+    "items": [
+        {
+            "articulo_id": 300,
+            "cantidad": 8,
+            "precio": 2700.00
+        }
+    ]
+}
+
+//eliminar remito
+###
+DELETE http://localhost:8080/remitos/3
+
+//descargar remito como PDF
+###
+GET http://localhost:8080/remitos/1/pdf
+
+//descargar remito como TXT
+###
+GET http://localhost:8080/remitos/1/txt

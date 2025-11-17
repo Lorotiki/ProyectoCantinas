@@ -44,8 +44,7 @@ func SetRoutes(r *gin.Engine) {
 	r.POST("/remitos", remito.PostRemito)
 	r.DELETE("/remitos/:id", remito.DeleteRemito)
 	r.PUT("/remitos/:id", remito.PutRemito)
-
-	// r.GET("/remitos/:id/pdf", remito.getRemitoPDF)
-	// r
+	r.GET("/remitos/:id/pdf", remito.GetRemitoPDF)
+	r.GET("/remitos/:id/txt", remito.GetRemitoTXT)
 
 }
