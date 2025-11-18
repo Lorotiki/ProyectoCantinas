@@ -7,9 +7,10 @@ import (
 )
 
 type User struct {
-	ID     uint   `gorm:"primaryKey" json:"id"`
-	Nombre string `gorm:"notnull" json:"nombre"`
-	Email  string `json:"email"`
+	ID       uint   `gorm:"primaryKey" json:"id"`
+	Nombre   string `gorm:"notnull" json:"nombre"`
+	Email    string `gorm:"unique" json:"email"`
+	Password string `json:"-"`
 }
 
 func (u *User) BeforeCreate(tx *gorm.DB) (err error) {

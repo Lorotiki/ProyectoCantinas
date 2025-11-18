@@ -2,6 +2,7 @@ package routes
 
 import (
 	"github.com/Lorotiki/ProyectoCantinas.git/articulo"
+	"github.com/Lorotiki/ProyectoCantinas.git/auth"
 	"github.com/Lorotiki/ProyectoCantinas.git/cantinas"
 	"github.com/Lorotiki/ProyectoCantinas.git/empleado"
 	"github.com/Lorotiki/ProyectoCantinas.git/remito"
@@ -46,5 +47,9 @@ func SetRoutes(r *gin.Engine) {
 	r.PUT("/remitos/:id", remito.PutRemito)
 	r.GET("/remitos/:id/pdf", remito.GetRemitoPDF)
 	r.GET("/remitos/:id/txt", remito.GetRemitoTXT)
+
+	//RUTAS DE ACCESO AL LOGIN
+	r.POST("/login", auth.Login)
+	r.POST("/register", auth.Register)
 
 }
