@@ -33,8 +33,8 @@ func HashPassword(password string) (string, error) {
 	return string(bytes), err
 }
 
-// checkPasswordHash compara unba contrasena en texto placo con un hash guardado
-func checkPasswordHash(password, hash string) bool {
+// CheckPasswordHash compara una contrasena en texto plano con un hash guardado
+func CheckPasswordHash(password, hash string) bool {
 	err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
 	return err == nil
 }
@@ -42,12 +42,13 @@ func checkPasswordHash(password, hash string) bool {
 // ValidateLogin busca el usuario y verifica contrasena
 func ValidateLogin(email, password string) (*models.User, error) {
 	var user models.User
-	if err := data.DB.Where("email = ? ", email).First(&user).Error; err != nil {
-		return nil, errors.New("Credenciales incorrecto.")
+	// Buscar por email (el modelo lo convierte automáticamente a minúsculas en BeforeCreate)
+	if err := data.DB.Where("LOWER(email) = LOWER(?)", email).First(&user).Error; err != nil {
+		return nil, errors.New("credenciales incorrectas")
 	}
 
-	if !checkPasswordHash(password, user.Password) {
-		return nil, errors.New("Credenciales incorrectas")
+	if !CheckPasswordHash(password, user.Password) {
+		return nil, errors.New("credenciales incorrectas")
 	}
 	return &user, nil
 }
@@ -79,25 +80,34 @@ func Register(c *gin.Context) {
 	var user models.User
 
 	if err := c.ShouldBindJSON(&user); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Datos invalidos"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "datos invalidos"})
 		return
 	}
 
+	// Verificar si el email ya existe (err == nil significa que SÍ lo encontró)
 	var existing models.User
-	if err := data.DB.Where("email =?", user.Email).First(&existing).Error; err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "El email ya se encuentra registrado."})
+	if err := data.DB.Where("LOWER(email) = LOWER(?)", user.Email).First(&existing).Error; err == nil {
+		c.JSON(http.StatusConflict, gin.H{"error": "el email ya se encuentra registrado"})
 		return
 	}
 
+	// Hashear la contraseña antes de guardarla
 	hashedPassword, err := HashPassword(user.Password)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Error al procesar el password"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "error al procesar el password"})
+		return
+	}
+	user.Password = hashedPassword
+
+	// Guardar el usuario en la base de datos
+	if err := data.DB.Create(&user).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "error al crear el usuario"})
 		return
 	}
 
-	user.Password = hashedPassword
+	// Respuesta exitosa
 	c.JSON(http.StatusCreated, gin.H{
-		"message": "Usuario registrado correctamente",
+		"message": "usuario registrado correctamente",
 		"user": gin.H{
 			"id":     user.ID,
 			"nombre": user.Nombre,

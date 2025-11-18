@@ -4,6 +4,7 @@ import { useAuth } from './authContext.js';
 export const LoginPage: React.FC = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const { login } = useAuth();
@@ -17,6 +18,7 @@ export const LoginPage: React.FC = () => {
             await login(email, password);
         } catch (err: any) {
             setError(err.message || 'Error al iniciar sesión');
+            console.error('Error de login:', err);
         } finally {
             setLoading(false);
         }
@@ -57,7 +59,8 @@ export const LoginPage: React.FC = () => {
                                 padding: '10px',
                                 border: '1px solid #ddd',
                                 borderRadius: '4px',
-                                fontSize: '14px'
+                                fontSize: '14px',
+                                boxSizing: 'border-box'
                             }}
                             placeholder="usuario@ejemplo.com"
                         />
@@ -67,20 +70,44 @@ export const LoginPage: React.FC = () => {
                         <label style={{ display: 'block', marginBottom: '5px', color: '#555' }}>
                             Contraseña
                         </label>
-                        <input
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                            style={{
-                                width: '100%',
-                                padding: '10px',
-                                border: '1px solid #ddd',
-                                borderRadius: '4px',
-                                fontSize: '14px'
-                            }}
-                            placeholder="••••••••"
-                        />
+                        <div style={{ position: 'relative' }}>
+                            <input
+                                type={showPassword ? "text" : "password"}
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                                style={{
+                                    width: '100%',
+                                    padding: '10px',
+                                    paddingRight: '80px',
+                                    border: '1px solid #ddd',
+                                    borderRadius: '4px',
+                                    fontSize: '14px',
+                                    boxSizing: 'border-box'
+                                }}
+                                placeholder="••••••••"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword(!showPassword)}
+                                style={{
+                                    position: 'absolute',
+                                    right: '8px',
+                                    top: '50%',
+                                    transform: 'translateY(-50%)',
+                                    background: 'transparent',
+                                    border: 'none',
+                                    cursor: 'pointer',
+                                    fontSize: '13px',
+                                    color: '#007bff',
+                                    fontWeight: '600',
+                                    padding: '8px 12px',
+                                    userSelect: 'none'
+                                }}
+                            >
+                                {showPassword ? 'Ocultar' : 'Mostrar'}
+                            </button>
+                        </div>
                     </div>
 
                     {error && (
